@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Millennium Seed Bank DHL Shipment Request</title>
+<style>
+  :root{--red:#D40511;--yellow:#FFCC00;--ink:#222;--line:#d9d9d9;--bg:#f6f6f6}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 Calibri,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:90px}
+  header{background:var(--yellow);border-bottom:4px solid var(--red);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  header h1{margin:0;font-size:22px;color:var(--red)}
+  nav button{border:0;background:transparent;padding:8px 14px;font:inherit;cursor:pointer;border-radius:6px}
+  nav button.active{background:var(--red);color:#fff}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .alert{background:#fff3f3;border:3px solid var(--red);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+  .alert.big{font-size:17px}
+  .alert strong{color:var(--red)}
+  .alert.warnyellow{background:#fff9db;border-color:#e0a800}
+  .alert.warnyellow strong{color:#8a6100}
+  .steps{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px 12px 36px;margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 16px}
+  .card h2{margin:0 0 4px;font-size:18px;border-bottom:2px solid var(--yellow);padding-bottom:6px}
+  .intro{margin:6px 0 12px;color:#555}
+  .must{color:var(--red);font-weight:700;font-size:13px;margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .field.wide{grid-column:1/-1}
+  .field label{display:block;font-weight:600;margin-bottom:3px}
+  .req{color:var(--red)} .opt{font-weight:400;color:#777;font-size:13px}
+  .hint{font-size:12.5px;color:#666;margin-top:2px}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select{width:100%;padding:8px;border:1px solid #999;border-radius:5px;font:inherit;background:#fff}
+  input:focus,select:focus{outline:3px solid #ffe680}
+  .field.check label{display:flex;gap:8px;font-weight:500;align-items:flex-start}
+  .field.check input{margin-top:4px;width:18px;height:18px}
+  .err{color:var(--red);font-size:13px;font-weight:600;min-height:0}
+  .invalid input,.invalid select{border:2px solid var(--red);background:#fff6f6}
+  .invalid.check label{color:var(--red)}
+  input.cell.invalid{border:2px solid var(--red);background:#fff6f6}
+  .tblwrap{overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%}
+  th{background:#f0f0f0;text-align:left;font-size:13px;padding:6px;border-bottom:2px solid #999}
+  td{padding:4px;border-bottom:1px solid #eee;vertical-align:top}
+  td input{min-width:80px}
+  .btn{display:inline-block;border:1px solid #888;background:#fff;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none;color:inherit}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .btn.small{padding:4px 10px;font-size:13px;margin-top:8px}
+  .btn:hover{filter:brightness(.95)}
+  .note{font-size:13px;margin-top:6px;color:#333;font-weight:600}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--red);padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:5}
+  .bar .msg{font-size:13px;max-width:560px}
+  .bar .status{font-weight:700}
+  .status.bad{color:var(--red)} .status.good{color:#1a7f37}
+  #errbox,#done{background:#fff;border:3px solid var(--red);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+  #done{border-color:#1a7f37}
+  #done .addr{background:#f1fbf4;border:1px solid #1a7f37;border-radius:6px;padding:8px 12px;display:inline-block;font-size:16px}
+  #done .docsbox{background:#fff3f3;border:2px solid var(--red);border-radius:6px;padding:8px 12px}
+  #errlist li{cursor:pointer;margin:3px 0} #errlist li:hover{text-decoration:underline}
+  .bsec{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+  .bsec h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--yellow);padding-bottom:6px}
+  .brow{display:grid;grid-template-columns:24px 230px 1fr;gap:8px;padding:4px 0;border-bottom:1px dotted #ddd;align-items:center}
+  .bl{color:#555}
+  .bv,.cp{cursor:pointer;border-radius:4px;padding:2px 6px}
+  .bv:hover,.cp:hover{background:#fff3b0}
+  .bv i,.cp i{font-style:normal;font-size:11px;color:#999;margin-left:8px;border:1px solid #ccc;border-radius:3px;padding:0 4px}
+  .copied{background:#c9f0d2!important}
+  .missing{color:#fff;background:var(--red);padding:2px 8px;border-radius:4px;font-weight:700;font-size:13px}
+  .brow input.done:checked ~ span{opacity:.45;text-decoration:line-through}
+  .foot{text-align:center;color:#777;font-size:13px;margin-top:20px}
+  .foot a{color:#555;cursor:pointer}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}.brow{grid-template-columns:24px 1fr}.brow .bv,.brow .missing{grid-column:2}}
+  @media print{header nav,.bar,.btn,.foot,.done{display:none!important}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Millennium Seed Bank DHL Shipment Request</h1>
+  <nav>
+    <button id="tabForm" class="active" type="button">Requester form</button>
+    <button id="tabBook" type="button">Team: booking view</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ REQUESTER FORM ============ -->
+  <div id="view-form">
+    <div class="alert big">
+      <strong>⚠ VERY IMPORTANT – PLEASE READ</strong><br>
+      <strong>Every field must be completed, and every answer must be accurate.</strong>
+      Missing or wrong information (addresses, values, weights, customs codes, documents) causes customs delays,
+      extra charges, returned parcels or a refused booking. <strong>We cannot book your shipment until this form is 100% complete
+      and ALL required documents (e.g. phytosanitary certificate, list of species) are attached to your email.</strong>
+      If you are not sure about something, ask us <em>before</em> you submit.
+    </div>
+
+    <ol class="steps">
+      <li>Fill in <strong>every section</strong> below (red <span class="req">*</span> = mandatory), including the <strong>sender's collection address</strong> and your <strong>Kew coordinator / supervisor</strong> details. The receiver is pre-filled with the Millennium Seed Bank. Only change it if the parcel is going somewhere else.</li>
+      <li>Click <strong>Save &amp; download</strong>. The form checks everything and will tell you what is missing.</li>
+      <li><strong>Email the downloaded .json file AND all supporting documents (phytosanitary certificate, list of species, permits, etc.) to <span class="teamaddr"></span>, and copy in (CC) your coordinator / supervisor.</strong> A button appears after saving that prepares the email for you. You must attach the files yourself.</li>
+      <li>Package your items securely. You are responsible for correct packaging.</li>
+    </ol>
+
+    <p><label class="btn">📂 Open a saved request (.json) to continue or edit it
+      <input type="file" id="loadFile" accept=".json,application/json" hidden></label></p>
+
+    <form id="form" novalidate></form>
+
+    <section id="errbox" hidden>
+      <strong style="color:var(--red)">⚠ Please fix the following before saving:</strong>
+      <ul id="errlist"></ul>
+    </section>
+
+    <section id="done" hidden>
+      <strong style="color:#1a7f37">✔ Your request has been saved as <span id="doneName"></span></strong>
+      <p><strong style="color:var(--red)">It has NOT been sent yet.</strong> Please email that file to:</p>
+      <p class="addr">
+        <strong>To:</strong> <span id="doneTo"></span><br>
+        <strong>CC:</strong> <span id="doneCc"></span> <span class="hint">(your Kew coordinator / supervisor)</span>
+      </p>
+      <p class="docsbox"><strong>⚠ Attach to the SAME email:</strong><br>
+        1) the downloaded .json file (look in your Downloads folder)<br>
+        2) every document you listed in section 7: <strong id="doneDocs"></strong><br>
+        <span class="hint">Bookings cannot go ahead without them. Give any original paper documents (e.g. phytosanitary certificate) to reception.</span></p>
+      <p><a id="mailto" class="btn primary" href="#">✉ Open a pre-addressed email</a></p>
+      <p class="hint">Your email program cannot attach files automatically. If the button does nothing, create the email yourself using the To and CC addresses above.</p>
+    </section>
+  </div>
+
+  <!-- ============ TEAM BOOKING VIEW ============ -->
+  <div id="view-book" hidden>
+    <p>
+      <label class="btn">📂 Open a request (.json)
+        <input type="file" id="loadFile2" accept=".json,application/json" hidden></label>
+      <button class="btn" type="button" onclick="window.print()">🖨 Print / save as PDF</button>
+    </p>
+    <div id="bookingOut"></div>
+  </div>
+
+  <p class="foot">Form version <span id="ver"></span> · <a id="teamLink">Team use: booking view</a></p>
+</main>
+
+<div class="bar" id="bar">
+  <div class="msg"><span class="status" id="status"></span><br>
+    <span style="color:var(--red);font-weight:700">Complete ALL fields accurately and attach ALL documents.</span> Wrong or missing data delays or cancels shipments.</div>
+  <div>
+    <button class="btn" type="button" id="saveDraft">Save draft (incomplete – cannot be booked)</button>
+    <button class="btn primary" type="button" id="saveFinal">Save &amp; download</button>
+  </div>
+</div>
+
+<datalist id="countries"></datalist>
+<datalist id="currencies">
+  <option>GBP</option><option>EUR</option><option>USD</option><option>CHF</option><option>NOK</option>
+  <option>SEK</option><option>DKK</option><option>AUD</option><option>CAD</option><option>JPY</option>
+  <option>CNY</option><option>INR</option><option>ZAR</option><option>BRL</option><option>MXN</option>
+</datalist>
+
+<script>
+(function(){
+"use strict";
+
+/* ================== EDIT THESE ================== */
+const CONFIG = {
+  teamEmail: "msb.reception@kew.org",
+  formTitle: "Millennium Seed Bank DHL Shipment Request",
+  formVersion: 4,
+  // DEFAULT RECEIVER (pre-filled on the form; requesters can change it).
+  // CHECK every value against what you use on the DHL website.
+  // r_phone is left blank on purpose: ADD IT, otherwise every request will be flagged.
+  defaultReceiver: {
+    r_country:  "United Kingdom",
+    r_company:  "Royal Botanic Gardens, Kew (Millennium Seed Bank)",
+    r_name:     "MSB Reception",
+    r_addr1:    "Wellcome Trust Millennium Building, Wakehurst",
+    r_addr2:    "Ardingly",
+    r_state:    "",
+    r_postcode: "RH17 6TN",
+    r_city:     "Haywards Heath",
+    r_phone:    "",
+    r_email:    "msb.reception@kew.org",
+    // Optional: the MSB's UK customs ID, so requesters don't have to look it up.
+    customs_id_type: "",
+    customs_id:      ""
+  }
+};
+/* ================================================ */
+
+const COUNTRIES = ("Afghanistan,Albania,Algeria,Andorra,Angola,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahamas,Bahrain,Bangladesh,Barbados,Belarus,Belgium,Belize,Benin,Bhutan,Bolivia,Bosnia and Herzegovina,Botswana,Brazil,Brunei,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Cape Verde,Chad,Chile,China,Colombia,Congo (Democratic Republic),Costa Rica,Croatia,Cuba,Cyprus,Czech Republic,Denmark,Dominican Republic,Ecuador,Egypt,El Salvador,Estonia,Ethiopia,Fiji,Finland,France,Gabon,Georgia,Germany,Ghana,Greece,Guatemala,Guinea,Haiti,Honduras,Hong Kong,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Ivory Coast,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kuwait,Kyrgyzstan,Laos,Latvia,Lebanon,Lesotho,Liberia,Libya,Liechtenstein,Lithuania,Luxembourg,Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Mauritius,Mexico,Moldova,Monaco,Mongolia,Montenegro,Morocco,Mozambique,Myanmar,Namibia,Nepal,Netherlands,New Zealand,Nicaragua,Niger,Nigeria,North Macedonia,Norway,Oman,Pakistan,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Qatar,Romania,Russia,Rwanda,Saudi Arabia,Senegal,Serbia,Singapore,Slovakia,Slovenia,South Africa,South Korea,Spain,Sri Lanka,Sudan,Sweden,Switzerland,Taiwan,Tanzania,Thailand,Togo,Trinidad and Tobago,Tunisia,Turkey,Uganda,Ukraine,United Arab Emirates,United Kingdom,United States,Uruguay,Uzbekistan,Venezuela,Vietnam,Zambia,Zimbabwe").split(",");
+const STATE_REQ = ["United States","Canada","Australia"];
+const REASONS = ["Commercial (sale)","Sample","Gift","Temporary export (will be returned)","Repair or return","Personal use","Other"];
+const ID_TYPES = ["EORI (UK)","EORI (EU)","UID (Switzerland / Liechtenstein)","MVA (Norway)","ABN (Australia)","EIN (USA)","IEC (India)","VAT number","Other national customs ID"];
+const YESNO = ["Yes","No"];
+const DOC_ATT = "Attached to my email";
+const DOC_NA  = "Not applicable";
+const PHYTO_NO  = "Not required";
+const PHYTO_YES = "Required – copy attached to my email; original given to reception";
+const RECV_KEYS = ["r_country","r_company","r_name","r_addr1","r_addr2","r_state","r_postcode","r_city","r_phone","r_email"];
+
+// International = sender country and receiver country are different
+const isIntl = v => !!v.s_country && !!v.r_country && v.s_country !== v.r_country;
+const hasIce = v => v.dry_ice === "Yes";
+
+const SECTIONS = [
+ {id:"s1", title:"1. Your details", intro:"The person completing this request. DHL tracking notifications will go to you. Your Kew coordinator / supervisor will be copied in when you email this request.",
+  fields:[
+   {k:"req_name", label:"Your full name", type:"text", ac:"name"},
+   {k:"req_email", label:"Your email address", type:"email", ac:"email"},
+   {k:"req_phone", label:"Your phone number (with country code)", type:"tel", hint:"e.g. +44 20 1234 5678"},
+   {k:"sup_name", label:"Your Kew coordinator / supervisor: full name", type:"text"},
+   {k:"sup_email", label:"Your Kew coordinator / supervisor: email address", type:"email", hint:"They will be copied (CC) on the email that sends this request to MSB reception."},
+   {k:"project_code", label:"Project code / work order number to be charged", type:"text", hint:"The shipment cost is charged to this code. Double-check it."},
+   {k:"ship_date", label:"Date the parcel must be collected", type:"date", hint:"Give us as much notice as possible."}
+  ]},
+ {id:"s2", title:"2. Sender (where DHL will COLLECT the parcel)", intro:"The partner or institution that is sending the seeds. Enter the collection address exactly as the courier must see it.",
+  fields:[
+   {k:"s_country", label:"Country", type:"select", options:COUNTRIES, hint:"Country not in the list? Contact us before filling in the form."},
+   {k:"s_company", label:"Company / institution name", type:"text", maxlength:60},
+   {k:"s_name", label:"Sender contact name", type:"text", maxlength:45, hint:"The person DHL will meet or call at the collection point."},
+   {k:"s_addr1", label:"Address line 1", type:"text", maxlength:45, hint:"Street and number. Maximum 45 characters per line."},
+   {k:"s_addr2", label:"Address line 2", type:"text", maxlength:45, optional:true},
+   {k:"s_state", label:"State / province", type:"text", show:v=>STATE_REQ.includes(v.s_country), hint:"Required for the USA, Canada and Australia (use the 2-letter code, e.g. CA, ON, NSW)."},
+   {k:"s_postcode", label:"Postcode / ZIP", type:"text", hint:"If the country genuinely has no postcode, type N/A."},
+   {k:"s_city", label:"City", type:"text"},
+   {k:"s_phone", label:"Sender phone number (with country code)", type:"tel", hint:"DHL needs a phone number for collection."},
+   {k:"s_email", label:"Sender email address", type:"email"}
+  ]},
+ {id:"s3", title:"3. Receiver (where the parcel is going)",
+  intro:"Pre-filled with the Millennium Seed Bank. Leave it as it is unless the parcel must be delivered somewhere else.",
+  extra:`<div class="alert warnyellow" id="recvChanged" hidden><strong>⚠ The receiver is NOT the Millennium Seed Bank default.</strong> Check every field below carefully. <button type="button" class="btn small" id="resetRecv">Reset to Millennium Seed Bank</button></div>
+         <p><button type="button" class="btn small" id="resetRecv2">Reset to Millennium Seed Bank default</button></p>`,
+  fields:[
+   {k:"r_country", label:"Country", type:"select", options:COUNTRIES},
+   {k:"r_company", label:"Company / institution name", type:"text", maxlength:60},
+   {k:"r_name", label:"Receiver contact name", type:"text", maxlength:45},
+   {k:"r_addr1", label:"Address line 1", type:"text", maxlength:45, hint:"Maximum 45 characters per line."},
+   {k:"r_addr2", label:"Address line 2", type:"text", maxlength:45, optional:true},
+   {k:"r_state", label:"State / province", type:"text", show:v=>STATE_REQ.includes(v.r_country), hint:"Required for the USA, Canada and Australia."},
+   {k:"r_postcode", label:"Postcode / ZIP", type:"text", hint:"If the country genuinely has no postcode, type N/A."},
+   {k:"r_city", label:"City", type:"text"},
+   {k:"r_phone", label:"Receiver phone number (with country code)", type:"tel", hint:"DHL needs a phone number for delivery."},
+   {k:"r_email", label:"Receiver email address", type:"email"}
+  ]},
+ {id:"s4", title:"4. Contents and value", intro:"What is in the parcel and what it is worth. Customs checks this against the paperwork.",
+  fields:[
+   {k:"contents_desc", label:"Overall description of contents", type:"text", maxlength:70, wide:true, hint:"Plain English, what is physically in the shipment (max 70 characters). Not “samples” or “goods”: e.g. “Dried seed samples of wild plants, for research”."},
+   {k:"value", label:"Total value of contents", type:"number", step:"0.01", hint:"For international shipments this must equal the total of the customs lines below."},
+   {k:"currency", label:"Currency (3-letter code)", type:"text", list:"currencies", maxlength:3, hint:"e.g. GBP, EUR, USD"},
+   {k:"insurance", label:"Is insurance required?", type:"select", options:YESNO},
+   {k:"reason", label:"Reason for export", type:"select", options:REASONS, show:isIntl},
+   {k:"reason_other", label:"Reason for export (please specify)", type:"text", show:v=>isIntl(v)&&v.reason==="Other"},
+   {k:"duties", label:"Who pays import duties and taxes?", type:"select", show:isIntl,
+     options:["Receiver pays","Sender pays (charged to our project code)"], hint:"Agree this with the receiver first."}
+  ]},
+ {id:"s5", title:"5. Packages", intro:"Describe what is in EACH package, then weigh and measure each one after packing. Use the real figures, not estimates. DHL re-measures and bills for differences.",
+  fields:[], table:"packages"},
+ {id:"s6", title:"6. Customs information (international shipments)", show:isIntl,
+  intro:"Required when the sender and the receiver are in different countries. This becomes the pro-forma customs invoice.",
+  fields:[
+   {k:"customs_id_type", label:"Type of RECEIVER customs ID", type:"select", options:ID_TYPES, hint:"The import ID of the receiving organisation. EORI = UK/EU; UID = Switzerland/Liechtenstein; MVA = Norway; ABN = Australia; EIN = USA; IEC = India."},
+   {k:"customs_id", label:"RECEIVER customs ID number", type:"text", hint:"Ask the receiving organisation if you do not know it. It must be exact."},
+   {k:"customs_checked", label:"I confirm that the import requirements of the receiving country have been checked with the relevant customs authority, and that any exemption from duties and taxes has been arranged.", type:"checkbox", wide:true}
+  ], table:"items"},
+ {id:"s7", title:"7. Documentation",
+  warn:"<strong>⚠ DOCUMENTS MUST BE ATTACHED TO YOUR EMAIL.</strong> Documents such as the <strong>phytosanitary certificate</strong>, the <strong>list of species</strong> and any permits are required by customs. We cannot book the shipment without them, and missing or inaccurate documents can lead to the shipment being held, returned or destroyed. Attach every document to the same email as the .json file.",
+  intro:"Tell us which documents go with this shipment. Be accurate: this is checked against your email before booking.",
+  fields:[
+   {k:"docs_species", label:"List of species (names and quantities per package)", type:"select", options:[DOC_ATT,DOC_NA], hint:"Choose “Not applicable” only if the shipment contains no seed, plant or other biological material."},
+   {k:"docs_phyto", label:"Phytosanitary certificate", type:"select", options:[PHYTO_NO,PHYTO_YES], hint:"Ask us if you are unsure whether one is required for this route."},
+   {k:"docs_permits", label:"Other permits and supporting documents (e.g. CITES permit, export permit, Material Transfer Agreement, Letter of Authority, Health & Safety information)", type:"select", options:[DOC_ATT,DOC_NA], wide:true},
+   {k:"docs_filenames", label:"File names of EVERY document you are attaching to the email", type:"text", wide:true, hint:"List each file name, separated by commas. If nothing is required, type None."},
+   {k:"docs_confirm", label:"I confirm that every document listed above is attached to the same email as the .json file, and that any original paper documents (e.g. the phytosanitary certificate) will be given to reception or sent with the parcel.", type:"checkbox", wide:true},
+   {k:"notes", label:"Additional notes or special handling instructions", type:"text", wide:true, optional:true}
+  ]},
+ {id:"s8", title:"8. Dry ice", intro:"Dry ice is dangerous goods and has extra packaging and labelling rules.",
+  fields:[
+   {k:"dry_ice", label:"Does the shipment contain dry ice?", type:"select", options:YESNO},
+   {k:"dice_kg", label:"Net weight of dry ice in the whole shipment (kg)", type:"number", step:"0.1", show:hasIce},
+   {k:"dice_packs", label:"Number of packages containing dry ice", type:"number", step:"1", show:hasIce},
+   {k:"dice_c1", label:"The outer box is good-quality fibreboard (corrugated cardboard), plastic or wood. It is NOT styrofoam, a steel drum or a jerrycan.", type:"checkbox", wide:true, show:hasIce},
+   {k:"dice_c2", label:"The dry ice is NOT in a sealed plastic bag, and any styrofoam liner inside the box is NOT airtight (CO₂ gas must be able to escape).", type:"checkbox", wide:true, show:hasIce},
+   {k:"dice_c3", label:"I understand reception will provide the dry ice label and “This Way Up” labels, and the paperwork goes in a see-through holder on the package.", type:"checkbox", wide:true, show:hasIce}
+  ]},
+ {id:"s9", title:"9. Declaration", intro:"",
+  fields:[
+   {k:"declare_name", label:"Type your full name", type:"text"},
+   {k:"declare_check", label:"I confirm that ALL the information in this form is complete and accurate, that the items are packaged correctly and securely for their contents, and that I am responsible for tracking the parcel once booked.", type:"checkbox", wide:true}
+  ]}
+];
+
+const PKG_COLS = [
+ {k:"desc",   label:"What is in this package", type:"text", maxlength:70},
+ {k:"weight", label:"Weight (kg)", type:"number", step:"0.01"},
+ {k:"length", label:"Length (cm)", type:"number", step:"0.1"},
+ {k:"width",  label:"Width (cm)",  type:"number", step:"0.1"},
+ {k:"height", label:"Height (cm)", type:"number", step:"0.1"}
+];
+const ITEM_COLS = [
+ {k:"desc", label:"Description of goods", type:"text", maxlength:70},
+ {k:"hs", label:"HS / commodity code (6–10 digits)", type:"text"},
+ {k:"origin", label:"Country of origin", type:"text", list:"countries"},
+ {k:"qty", label:"Quantity", type:"number", step:"1"},
+ {k:"unitValue", label:"Unit value", type:"number", step:"0.01"},
+ {k:"net", label:"Net weight (kg)", type:"number", step:"0.001"}
+];
+const TABLES = {packages:PKG_COLS, items:ITEM_COLS};
+
+/* ---------- state ---------- */
+const DEF = CONFIG.defaultReceiver;
+function defaultValues(){
+  const v = {};
+  RECV_KEYS.forEach(k=>{ v[k] = DEF[k] || ""; });
+  if(DEF.customs_id_type) v.customs_id_type = DEF.customs_id_type;
+  if(DEF.customs_id) v.customs_id = DEF.customs_id;
+  return v;
+}
+const state = {values:defaultValues(), packages:[{}], items:[{}]};
+let attempted = false, dirty = false;
+
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = x => { const s=String(x??"").trim().replace(",","."); const n=Number(s); return (s!==""&&isFinite(n))?n:NaN; };
+const todayISO = () => new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const inList = (x,list) => list.some(c=>c.toLowerCase()===String(x||"").trim().toLowerCase());
+const fieldVisible = (f,v) => !f.show || f.show(v);
+const sectionVisible = (s,v) => !s.show || s.show(v);
+const money = n => (isFinite(n)?n:0).toFixed(2);
+const norm = x => String(x||"").trim().toLowerCase();
+const receiverIsDefault = v => RECV_KEYS.every(k=>norm(v[k])===norm(DEF[k]));
+
+/* ---------- build form ---------- */
+function fieldHTML(f){
+  const id = "f_"+f.k;
+  const star = f.optional ? '<span class="opt">(optional)</span>' : '<span class="req">*</span>';
+  if(f.type==="checkbox"){
+    return `<div class="field check wide" data-wrap="${f.k}"><label><input type="checkbox" id="${id}" data-k="${f.k}"><span>${esc(f.label)} <span class="req">*</span></span></label><div class="err"></div></div>`;
+  }
+  let input;
+  if(f.type==="select"){
+    input = `<select id="${id}" data-k="${f.k}"><option value="">Select…</option>${f.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  } else {
+    input = `<input id="${id}" data-k="${f.k}" type="${f.type}" ${f.step?`step="${f.step}" min="0"`:""} ${f.maxlength?`maxlength="${f.maxlength}"`:""} ${f.list?`list="${f.list}"`:""} ${f.ac?`autocomplete="${f.ac}"`:'autocomplete="off"'}>`;
+  }
+  return `<div class="field ${f.wide?"wide":""}" data-wrap="${f.k}"><label for="${id}">${esc(f.label)} ${star}</label>${input}${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}<div class="err"></div></div>`;
+}
+
+function tableHTML(t){
+  const cols = TABLES[t];
+  const title = t==="packages" ? "Add one row per package. Describe what is inside each one." :
+    "One row per type of item (this is the pro-forma customs invoice). Be specific and accurate.";
+  const extra = t==="items" ? `<div class="hint">HS code: find it on the gov.uk “Trade Tariff” tool or ask us. Do not guess. If an item has no commercial value, enter a fair nominal value. Customs still needs one.</div>` : "";
+  return `<p class="must">${title}</p>${extra}
+    <div class="tblwrap"><table id="tbl_${t}"><thead><tr>${cols.map(c=>`<th>${esc(c.label)} <span class="req">*</span></th>`).join("")}<th></th></tr></thead><tbody id="body_${t}"></tbody></table></div>
+    <button type="button" class="btn small" data-add="${t}">+ Add ${t==="packages"?"package":"item line"}</button>
+    <div class="note" id="note_${t}"></div>`;
+}
+
+function buildForm(){
+  $("#form").innerHTML = SECTIONS.map(s=>`
+    <section class="card" data-sec="${s.id}">
+      <h2>${esc(s.title)}</h2>
+      ${s.warn?`<div class="alert">${s.warn}</div>`:""}
+      ${s.intro?`<p class="intro">${esc(s.intro)}</p>`:""}
+      ${s.extra||""}
+      <p class="must">ALL fields in this section are mandatory and must be accurate.</p>
+      <div class="grid">${s.fields.map(fieldHTML).join("")}</div>
+      ${s.table?tableHTML(s.table):""}
+    </section>`).join("");
+  $("#countries").innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}">`).join("");
+  $$(".teamaddr").forEach(e=>e.textContent = CONFIG.teamEmail);
+  renderTables();
+}
+
+function renderTables(){
+  for(const t of Object.keys(TABLES)){
+    const body = $("#body_"+t); if(!body) continue;
+    const cols = TABLES[t], rows = state[t];
+    body.innerHTML = rows.map((row,r)=>`<tr>${cols.map(c=>`<td><input class="cell" type="${c.type}" ${c.step?`step="${c.step}" min="0"`:""} ${c.maxlength?`maxlength="${c.maxlength}"`:""} ${c.list?`list="${c.list}"`:""} data-t="${t}" data-r="${r}" data-c="${c.k}" aria-label="${esc(c.label)}" value="${esc(row[c.k]??"")}"></td>`).join("")}<td>${rows.length>1?`<button type="button" class="btn small" data-rm="${t}" data-r="${r}" title="Remove row">✕</button>`:""}</td></tr>`).join("");
+  }
+  updateNotes();
+}
+
+function syncDOM(){
+  for(const s of SECTIONS) for(const f of s.fields){
+    const el = $("#f_"+f.k); if(!el) continue;
+    const val = state.values[f.k];
+    if(f.type==="checkbox") el.checked = !!val; else el.value = val ?? "";
+  }
+}
+
+function applyVisibility(){
+  const v = state.values;
+  for(const s of SECTIONS){
+    const sec = $(`[data-sec="${s.id}"]`);
+    sec.hidden = !sectionVisible(s,v);
+    for(const f of s.fields){ const w = $(`[data-wrap="${f.k}"]`); w.hidden = !fieldVisible(f,v); }
+  }
+  const rc = $("#recvChanged"); if(rc) rc.hidden = receiverIsDefault(v);
+}
+
+function resetReceiver(){
+  RECV_KEYS.forEach(k=>{ state.values[k] = DEF[k] || ""; });
+  syncDOM(); applyVisibility(); refreshStatus(); dirty = true;
+}
+
+function updateNotes(){
+  const pw = state.packages.reduce((a,p)=>a+(num(p.weight)||0),0);
+  const n1 = $("#note_packages"); if(n1) n1.textContent = `Packages: ${state.packages.length} · Total weight: ${pw.toFixed(2)} kg`;
+  const tv = state.items.reduce((a,i)=>a+(num(i.qty)||0)*(num(i.unitValue)||0),0);
+  const nw = state.items.reduce((a,i)=>a+(num(i.net)||0)*1,0);
+  const n2 = $("#note_items"); if(n2) n2.textContent = `Customs lines total: ${money(tv)} ${String(state.values.currency||"").toUpperCase()} (must equal the total value in section 4) · Total net weight: ${nw.toFixed(3)} kg`;
+}
+
+/* ---------- validation ---------- */
+function validate(){
+  const v = state.values, errs = [];
+  const E = (k,label,short)=>errs.push({k,msg:`${label}: ${short}`,short,jump:`[data-wrap="${k}"]`});
+  const secName = s => s.title.replace(/\(.*$/,"").trim();
+
+  for(const s of SECTIONS){
+    if(!sectionVisible(s,v)) continue;
+    for(const f of s.fields){
+      if(!fieldVisible(f,v)) continue;
+      const val = v[f.k];
+      const lbl = (s.id==="s2"||s.id==="s3" ? (s.id==="s2"?"Sender":"Receiver")+" – " : "") + f.label.slice(0,80);
+      const empty = f.type==="checkbox" ? !val : (val===undefined||String(val).trim()==="");
+      if(empty){ if(!f.optional) E(f.k, f.type==="checkbox"?"Confirmation ("+secName(s)+")":lbl, f.type==="checkbox"?"you must tick this box.":"this field is required."); continue; }
+      const sv = String(val).trim();
+      let m = null;
+      if(f.type==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sv)) m = "enter a valid email address.";
+      if(f.type==="tel" && ((sv.match(/\d/g)||[]).length<7 || /[^\d\s()+.\-]/.test(sv))) m = "enter a phone number with country code, e.g. +44 20 1234 5678.";
+      if(f.type==="number" && !(num(sv)>0)) m = "enter a number greater than 0.";
+      if(f.type==="date" && sv<todayISO()) m = "the date cannot be in the past.";
+      if(f.type==="select" && !f.options.includes(sv)) m = "choose an option from the list.";
+      if(f.k==="currency" && !/^[A-Za-z]{3}$/.test(sv)) m = "use the 3-letter code, e.g. GBP, EUR, USD.";
+      if(m) E(f.k, lbl, m);
+    }
+  }
+
+  // supervisor must be a different person from the requester
+  if(v.sup_email && v.req_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v.sup_email).trim()) &&
+     String(v.sup_email).trim().toLowerCase()===String(v.req_email).trim().toLowerCase())
+    E("sup_email","Coordinator / supervisor email","this must be your supervisor's address, not your own.");
+
+  // documents: if anything is attached/required, file names must be listed
+  const attachedAny = v.docs_species===DOC_ATT || v.docs_permits===DOC_ATT || String(v.docs_phyto||"").startsWith("Required");
+  if(attachedAny && /^(none|n\/a|na|nil|-)$/i.test(String(v.docs_filenames||"").trim()))
+    E("docs_filenames","File names of attached documents","you said documents are attached or required, so list their file names (not “None”).");
+
+  // packages
+  if(!state.packages.length) errs.push({msg:"Packages: add at least one package.",jump:"#tbl_packages"});
+  state.packages.forEach((p,i)=>PKG_COLS.forEach(c=>{
+    const bad = c.type==="number" ? !(num(p[c.k])>0) : !String(p[c.k]||"").trim();
+    if(bad) errs.push({t:"packages",r:i,c:c.k,msg:`Package ${i+1}: ${c.label} ${c.type==="number"?"must be a number greater than 0.":"is required."}`,jump:`[data-t="packages"][data-r="${i}"][data-c="${c.k}"]`});
+  }));
+
+  // customs lines
+  if(isIntl(v)){
+    if(!state.items.length) errs.push({msg:"Customs lines: add at least one item.",jump:"#tbl_items"});
+    state.items.forEach((it,i)=>ITEM_COLS.forEach(c=>{
+      const x = it[c.k]; let bad=false, why=null;
+      if(c.type==="number") bad = !(num(x)>0);
+      else if(c.k==="hs"){ bad = !/^\d{6,10}$/.test(String(x||"").replace(/[\s.]/g,"")); why="must be 6 to 10 digits."; }
+      else if(c.k==="origin"){ bad = !inList(x,COUNTRIES); why="choose a country from the suggestions."; }
+      else bad = !String(x||"").trim();
+      if(bad) errs.push({t:"items",r:i,c:c.k,msg:`Customs line ${i+1}: ${c.label} ${why||"is required (numbers must be greater than 0)."}`,jump:`[data-t="items"][data-r="${i}"][data-c="${c.k}"]`});
+    }));
+    const okLines = state.items.every(it=>num(it.qty)>0&&num(it.unitValue)>0);
+    const tv = state.items.reduce((a,i)=>a+(num(i.qty)||0)*(num(i.unitValue)||0),0);
+    if(okLines && num(v.value)>0 && Math.abs(tv-num(v.value))>0.01)
+      E("value","Total value of contents",`it is ${money(num(v.value))} but the customs lines add up to ${money(tv)}. They must match.`);
+    const gross = state.packages.reduce((a,p)=>a+(num(p.weight)||0),0);
+    const net = state.items.reduce((a,i)=>a+(num(i.net)||0),0);
+    if(net>gross && gross>0) errs.push({msg:`Weights: total net weight of the items (${net.toFixed(3)} kg) is more than the total package weight (${gross.toFixed(2)} kg).`,jump:"#tbl_items"});
+  }
+
+  if(hasIce(v) && num(v.dice_packs)>state.packages.length)
+    E("dice_packs","Packages containing dry ice",`you entered more than the ${state.packages.length} package(s) listed in section 5.`);
+
+  return errs;
+}
+
+function showErrors(errs, scroll){
+  $$(".invalid").forEach(e=>e.classList.remove("invalid"));
+  $$(".err").forEach(e=>e.textContent="");
+  for(const e of errs){
+    if(e.k){ const w=$(`[data-wrap="${e.k}"]`); if(w){ w.classList.add("invalid"); $(".err",w).textContent=e.short; } }
+    else if(e.t){ const c=$(e.jump); if(c) c.classList.add("invalid"); }
+  }
+  const box = $("#errbox");
+  box.hidden = errs.length===0;
+  $("#errlist").innerHTML = errs.map((e,i)=>`<li data-jump="${esc(e.jump||"")}">${esc(e.msg)}</li>`).join("");
+  if(scroll && errs.length) { box.scrollIntoView({behavior:"smooth",block:"center"}); }
+}
+
+function refreshStatus(){
+  const errs = validate();
+  const st = $("#status");
+  if(errs.length){ st.textContent = `${errs.length} item${errs.length>1?"s":""} still to complete or correct`; st.className="status bad"; }
+  else { st.textContent = "✔ All checks passed. Ready to save"; st.className="status good"; }
+  if(attempted) showErrors(errs,false);
+  return errs;
+}
+
+/* ---------- events ---------- */
+function onInput(e){
+  const el = e.target;
+  if(el.dataset.k){ state.values[el.dataset.k] = el.type==="checkbox" ? el.checked : el.value; }
+  else if(el.dataset.t){ state[el.dataset.t][+el.dataset.r][el.dataset.c] = el.value; }
+  else return;
+  dirty = true; applyVisibility(); updateNotes(); refreshStatus();
+}
+document.addEventListener("input",onInput);
+document.addEventListener("change",onInput);
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#resetRecv,#resetRecv2")){ resetReceiver(); return; }
+  const add = e.target.closest("[data-add]");
+  if(add){ state[add.dataset.add].push({}); renderTables(); dirty=true; refreshStatus(); return; }
+  const rm = e.target.closest("[data-rm]");
+  if(rm){ state[rm.dataset.rm].splice(+rm.dataset.r,1); renderTables(); dirty=true; refreshStatus(); return; }
+  const j = e.target.closest("#errlist li");
+  if(j && j.dataset.jump){ const t=$(j.dataset.jump); if(t){ t.scrollIntoView({behavior:"smooth",block:"center"}); const i=t.matches("input,select")?t:$("input,select",t); i&&i.focus(); } return; }
+  const cp = e.target.closest(".cp");
+  if(cp){ copyText(cp.dataset.copy, cp); return; }
+  const ca = e.target.closest("[data-copyall]");
+  if(ca){ copyText(bookingText[+ca.dataset.copyall]||"", ca); }
+});
+
+$("#form").addEventListener("submit",e=>e.preventDefault());
+
+/* ---------- save / load ---------- */
+function payload(status){
+  const v = {};
+  for(const s of SECTIONS){
+    if(!sectionVisible(s,state.values)) continue;
+    for(const f of s.fields) if(fieldVisible(f,state.values) && state.values[f.k]!==undefined) v[f.k]=state.values[f.k];
+  }
+  return {schema:"dhl-shipment-request", formTitle:CONFIG.formTitle, formVersion:CONFIG.formVersion, status,
+          savedAt:new Date().toISOString(), values:v, packages:state.packages,
+          items:isIntl(state.values)?state.items:[]};
+}
+function download(name,text){
+  const b=new Blob([text],{type:"application/json"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function fileName(status){
+  const who=(state.values.s_company||"sender").replace(/[^A-Za-z0-9]+/g,"_").slice(0,30);
+  return `MSB_DHL_request_${status==="draft"?"DRAFT_":""}${who}_${todayISO()}.json`;
+}
+
+$("#saveFinal").onclick = ()=>{
+  const errs = validate();
+  if(errs.length){ attempted=true; showErrors(errs,true); return; }
+  const name = fileName("complete");
+  download(name, JSON.stringify(payload("complete"),null,2));
+  dirty=false; showErrors([],false);
+
+  const v = state.values;
+  const cc = String(v.sup_email||"").trim();
+  const docs = String(v.docs_filenames||"").trim();
+  const recvNote = receiverIsDefault(v) ? "" : "\n*** NOTE: the receiver is NOT the Millennium Seed Bank default. ***";
+  const body = `Hello,\n\nPlease find attached my Millennium Seed Bank DHL shipment request (${name}).\n\nSender (collection): ${v.s_company||""}, ${v.s_country||""}\nReceiver (delivery): ${v.r_company||""}, ${v.r_country||""}${recvNote}\nProject code: ${v.project_code||""}\nCollection date: ${v.ship_date||""}\nSupporting documents attached: ${docs}\n\n(My coordinator / supervisor, ${v.sup_name||""}, is copied in.)\n\nThanks,\n${v.req_name||""}`;
+  $("#doneName").textContent = name;
+  $("#doneTo").textContent = CONFIG.teamEmail;
+  $("#doneCc").textContent = cc;
+  $("#doneDocs").textContent = docs;
+  $("#mailto").href = `mailto:${CONFIG.teamEmail}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(CONFIG.formTitle+" – "+(v.s_company||""))}&body=${encodeURIComponent(body)}`;
+  $("#done").hidden=false; $("#done").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("#saveDraft").onclick = ()=>{
+  const name = fileName("draft");
+  download(name, JSON.stringify(payload("draft"),null,2));
+  dirty=false;
+  alert("Draft saved. This is NOT ready to send. We cannot book a shipment until every field is complete, all documents are attached to your email, and you have used “Save & download”.");
+};
+
+function loadFile(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const p = JSON.parse(r.result);
+      if(p.schema!=="dhl-shipment-request") throw new Error("schema");
+      state.values = p.values||{};
+      state.packages = (p.packages&&p.packages.length)?p.packages:[{}];
+      state.items = (p.items&&p.items.length)?p.items:[{}];
+      state.loadedStatus = p.status; state.loadedAt = p.savedAt;
+      syncDOM(); renderTables(); applyVisibility(); refreshStatus(); dirty=false;
+      if(!$("#view-book").hidden) renderBooking();
+    }catch(err){ alert("That file is not a request saved by this form."); }
+  };
+  r.readAsText(file);
+}
+$("#loadFile").onchange = e=>{ loadFile(e.target.files[0]); e.target.value=""; };
+$("#loadFile2").onchange = e=>{ loadFile(e.target.files[0]); e.target.value=""; };
+
+window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* ---------- copy ---------- */
+async function copyText(t,node){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  node.classList.add("copied"); setTimeout(()=>node.classList.remove("copied"),700);
+}
+
+/* ---------- team booking view ---------- */
+let bookingText = [];
+function renderBooking(){
+  const v = state.values, errs = validate(), intl = isIntl(v);
+  const P = state.packages, I = state.items;
+  const clean = x => (x===undefined||x===null||String(x).trim()==="") ? null : String(x).replace(/\s*\n\s*/g," ").trim();
+  const R = (label,val)=>({label,val:clean(val)});
+  const totalW = P.reduce((a,p)=>a+(num(p.weight)||0),0);
+  const hasData = Object.keys(v).length>0;
+  const recvDefault = receiverIsDefault(v);
+  const secs = [];
+
+  secs.push({title:"A. Shipper / Sender (From – collection)", rows:[
+    R("Country / territory",v.s_country), R("Company",v.s_company), R("Contact name",v.s_name),
+    R("Address line 1",v.s_addr1), ...(clean(v.s_addr2)?[R("Address line 2",v.s_addr2)]:[]),
+    ...(STATE_REQ.includes(v.s_country)?[R("State / province",v.s_state)]:[]),
+    R("Postcode",v.s_postcode), R("City",v.s_city), R("Phone",v.s_phone), R("Email",v.s_email),
+    R("Tracking notifications to (requester)",v.req_email)]});
+
+  secs.push({title:"B. Receiver (To – delivery)"+(hasData&&!recvDefault?" ⚠ NOT THE MSB DEFAULT":""), rows:[
+    R("Country / territory",v.r_country), R("Company",v.r_company), R("Contact name",v.r_name),
+    R("Address line 1",v.r_addr1), ...(clean(v.r_addr2)?[R("Address line 2",v.r_addr2)]:[]),
+    ...(STATE_REQ.includes(v.r_country)?[R("State / province",v.r_state)]:[]),
+    R("Postcode",v.r_postcode), R("City",v.r_city), R("Phone",v.r_phone), R("Email",v.r_email)]});
+
+  secs.push({title:"C. Shipment details", rows:[
+    R("Shipping date",v.ship_date), R("Number of packages",P.length), R("Total weight (kg)",totalW?totalW.toFixed(2):""),
+    R("Description of contents",v.contents_desc),
+    R("Declared value",clean(v.value)&&clean(v.currency)?`${v.value} ${String(v.currency).toUpperCase()}`:""),
+    R("Shipment reference (project code)",v.project_code),
+    R("Insurance / Shipment Value Protection",v.insurance),
+    ...(clean(v.notes)?[R("Additional notes / special handling",v.notes)]:[])],
+    table:{head:["Package","Contents","Weight (kg)","Length (cm)","Width (cm)","Height (cm)"],
+           rows:P.map((p,i)=>[String(i+1),p.desc,p.weight,p.length,p.width,p.height])}});
+
+  if(intl){
+    secs.push({title:"D. Customs / pro-forma invoice", rows:[
+      R("Reason for export", v.reason==="Other"?`Other: ${v.reason_other||""}`:v.reason),
+      R("Duties & taxes paid by",v.duties),
+      R("Receiver customs ID type",v.customs_id_type), R("Receiver customs ID number",v.customs_id),
+      R("Requester confirmed import requirements checked", v.customs_checked?"Yes":""),
+      R("Total declared value", clean(v.value)?`${v.value} ${String(v.currency||"").toUpperCase()}`:"")],
+      table:{head:["Description","HS code","Origin","Qty","Unit value","Net weight (kg)"],
+             rows:I.map(i=>[i.desc,String(i.hs||"").replace(/[\s.]/g,""),i.origin,i.qty,i.unitValue,i.net])}});
+  }
+
+  secs.push({title:"E. Documentation (check these are attached to the email)", rows:[
+    R("List of species",v.docs_species),
+    R("Phytosanitary certificate",v.docs_phyto),
+    R("Other permits / supporting documents",v.docs_permits),
+    R("File names the requester says are attached",v.docs_filenames),
+    R("Requester confirmed all documents attached", v.docs_confirm?"Yes":"")]});
+
+  if(hasIce(v)){
+    secs.push({title:"F. Dry ice (UN1845, dangerous goods)", rows:[
+      R("Dry ice present","Yes"), R("Net weight of dry ice (kg)",v.dice_kg), R("Packages containing dry ice",v.dice_packs),
+      R("Packaging confirmed by requester", v.dice_c1&&v.dice_c2&&v.dice_c3?"Yes (all 3 confirmations ticked)":""),
+      R("Reception to provide","Dry ice label + “This Way Up” labels")]});
+  }
+
+  bookingText = [];
+  let html = "";
+  const statusBad = errs.length>0 || state.loadedStatus==="draft";
+  html += statusBad
+    ? `<div class="alert"><strong>⚠ This request is ${state.loadedStatus==="draft"?"a DRAFT and ":""}NOT complete (${errs.length} problem${errs.length===1?"":"s"}).</strong> Do not book until the requester sends a corrected file.<ul>${errs.slice(0,15).map(e=>`<li>${esc(e.msg)}</li>`).join("")}${errs.length>15?`<li>…and ${errs.length-15} more</li>`:""}</ul></div>`
+    : `<div class="alert" style="border-color:#1a7f37;background:#f1fbf4"><strong style="color:#1a7f37">✔ All checks passed.</strong> <strong>Before booking, check the documents listed in section E are actually attached to the email.</strong> Click any value to copy it. Tick the box at the start of a row when it is entered in DHL.</div>`;
+  if(hasData && !recvDefault)
+    html += `<div class="alert warnyellow"><strong>⚠ The receiver is NOT the Millennium Seed Bank default.</strong> Check section B carefully before booking.</div>`;
+  if(!hasData) html += `<p>No request loaded yet. Use “Open a request (.json)” above.</p>`;
+  else html += `<p class="hint">Requested by ${esc(v.req_name||"?")} · Coordinator / supervisor: ${esc(v.sup_name||"?")} (${esc(v.sup_email||"no email")}) · saved ${esc(state.loadedAt?new Date(state.loadedAt).toLocaleString("en-GB"):"(not from a file)")}</p>`;
+
+  secs.forEach((s,idx)=>{
+    bookingText[idx] = s.title+"\n"+s.rows.map(r=>`${r.label}: ${r.val??"MISSING"}`).join("\n")
+      + (s.table?"\n"+s.table.head.join("\t")+"\n"+s.table.rows.map(r=>r.join("\t")).join("\n"):"");
+    html += `<section class="bsec"><h3>${esc(s.title)}<button class="btn small" type="button" data-copyall="${idx}">Copy section</button></h3>`;
+    html += s.rows.map(r=>`<div class="brow"><input type="checkbox" class="done" title="Tick when entered in DHL"><span class="bl">${esc(r.label)}</span>${r.val===null?`<span class="missing">MISSING – ask requester</span>`:`<span class="bv cp" data-copy="${esc(r.val)}" title="Click to copy">${esc(r.val)}<i>copy</i></span>`}</div>`).join("");
+    if(s.table){
+      html += `<div class="tblwrap"><table><thead><tr>${s.table.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map(c=>{const t=clean(c);return t===null?`<td><span class="missing">MISSING</span></td>`:`<td class="cp" data-copy="${esc(t)}" title="Click to copy">${esc(t)}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    html += `</section>`;
+  });
+  $("#bookingOut").innerHTML = html;
+}
+
+/* ---------- views ---------- */
+function setView(which){
+  const book = which==="book";
+  $("#view-form").hidden = book; $("#view-book").hidden = !book;
+  $("#bar").hidden = book;
+  $("#tabForm").classList.toggle("active",!book); $("#tabBook").classList.toggle("active",book);
+  if(book) renderBooking();
+}
+$("#tabForm").onclick = ()=>setView("form");
+$("#tabBook").onclick = ()=>setView("book");
+$("#teamLink").onclick = ()=>setView("book");
+$("#ver").textContent = CONFIG.formVersion;
+
+/* ---------- init ---------- */
+buildForm(); syncDOM(); applyVisibility(); refreshStatus();
+})();
+</script>
+</body>
+</html>
